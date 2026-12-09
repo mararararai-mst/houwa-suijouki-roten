@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>飽和水蒸気量と露点｜中２理科・天気とその変化</title>
+<meta name="description" content="１ｍ³の空気の気温と水蒸気の量を動かすと、箱の中の丸（１こ＝１ｇ）と飽和水蒸気量のグラフがいっしょに動く。冷やすと水滴が出てくるわけ（飽和水蒸気量・露点・凝結）を、さわって確かめる。中２理科「天気とその変化」p.188-193。">
+<meta property="og:title" content="飽和水蒸気量と露点｜空気を冷やすと水滴が出てくるわけ">
+<meta property="og:description" content="気温のつまみを下げると、空気がふくめる水蒸気の量（飽和水蒸気量）が小さくなっていく。ふくみきれなくなった分が水滴になる。丸のモデルとグラフをさわって確かめる。">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 8 C50 8 18 48 18 66 a32 32 0 0 0 64 0 C82 48 50 8 50 8Z' fill='%232f7fd0'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#f4ece0;      /* 地：生成り（引き継ぎ書 2-2） */
+  --ink:#24293f;
+  --ink-soft:#5f5a52;
+  --vapor:#2f86d6;       /* 水蒸気＝うすい水色の丸＋青い輪（教科書 図１の白丸に青い輪を、水滴と明るさで見分けられるよう水色に） */
+  --vapor-l:#a6d2f5;
+  --drop:#1f63c4;        /* 水滴＝青くぬった丸（教科書 図１） */
+  --room:#a89a83;        /* まだふくめる空き（白地で 2.8:1） */
+  --dew:#d6333b;         /* 露点＝赤い点（教科書 図１） */
+  --yama:#e3b33c; --yama-d:#a77f17;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; height:100%;}
+body{
+  background:var(--ground); color:var(--ink);
+  font-family:'UD デジタル 教科書体 N-R','UD Digi Kyokasho N-R','Zen Maru Gothic','Hiragino Maru Gothic ProN','BIZ UDPGothic','Yu Gothic UI','Meiryo',sans-serif;
+  font-size:16px; line-height:1.6;
+}
+h1,h2,h3,.btn,.ttl,.readout .v,.sl b,.qhead{font-family:'Zen Maru Gothic','Hiragino Maru Gothic ProN','BIZ UDPGothic','Meiryo',sans-serif;}
+.wrap{max-width:1180px; margin:0 auto; padding:8px 12px; height:100%; display:flex; flex-direction:column; min-height:0;}
+
+header{flex:none; display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;}
+header h1{font-size:21px; font-weight:900; margin:0;}
+header .sp{flex:1}
+
+.panel{background:#fff; border-radius:18px; padding:12px 14px;}
+.note{font-size:13.5px; color:var(--ink-soft);}
+
+.btn{
+  border:none; border-radius:12px; padding:7px 14px; font-size:15px; font-weight:700; cursor:pointer;
+  background:var(--yama); color:var(--ink); box-shadow:0 4px 0 var(--yama-d); transition:transform .08s, box-shadow .08s;
+}
+.btn:active{transform:translateY(4px); box-shadow:0 0 0 var(--yama-d);}
+.btn.sub{background:#e9e0d0; box-shadow:0 4px 0 #c6b89f;}
+.btn.sub:active{box-shadow:0 0 0 #c6b89f;}
+.btn.on{outline:3px solid var(--ink); outline-offset:0;}
+
+.screen{display:none; min-height:0;}
+.screen.on{display:flex; flex-direction:column; flex:1;}
+
+/* ── 実験画面（１画面に収める） ── */
+#s-sim .panel{flex:1; min-height:0; display:grid; gap:8px 14px;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); grid-template-rows:minmax(0,1fr) auto auto;
+  grid-template-areas:"box graph" "status status" "ctrl ctrl";}
+.stage{display:contents;}
+.stage>.col:first-child{grid-area:box;} .stage>.col:last-child{grid-area:graph;}
+#status{grid-area:status;} .ctrl{grid-area:ctrl;}
+/* 並べ方（比較用 ?lay=side|left）：グラフを正方形のまま大きくする */
+body.lay-side #s-sim .panel{grid-template-columns:minmax(0,1fr) var(--gw,460px) minmax(250px,.9fr); grid-template-rows:auto minmax(0,1fr);
+  grid-template-areas:"box graph status" "box graph ctrl";}
+body.lay-side .ctrl{grid-template-columns:1fr; align-content:start; gap:10px;}
+body.lay-left #s-sim .panel{grid-template-columns:minmax(0,1fr) var(--gw,500px); grid-template-rows:minmax(0,1fr) auto auto;
+  grid-template-areas:"box graph" "status graph" "ctrl graph";}
+body.lay-left .ctrl{grid-template-columns:1fr 1fr;} body.lay-left .readout{grid-column:1/-1; grid-template-columns:repeat(4,minmax(0,1fr));}
+/* 2026-12-09 説明の欄を箱の横へ（横に入れても箱が小さくならない画面だけ。JSで st-side をつける） */
+@media(min-width:761px){
+  body.lay-left.st-side #s-sim .panel{grid-template-columns:var(--bw,360px) minmax(0,1fr) var(--gw,500px); grid-template-rows:minmax(0,1fr) auto;
+    grid-template-areas:"box status graph" "ctrl ctrl graph";}
+  body.lay-left.st-side #status{align-self:start;}
+}
+.col{display:flex; flex-direction:column; min-height:0;}
+.ttl{flex:none; font-size:15px; font-weight:900; margin:0 0 2px;}
+.fill{flex:1; min-height:0; position:relative;}
+#box{position:absolute; border-radius:12px; background:#eef4fa;}
+#graph{position:absolute; inset:0; width:100%; height:100%;}
+.legend{flex:none; display:flex; gap:12px; flex-wrap:wrap; font-size:14px; color:var(--ink-soft); margin-top:4px;}
+.legend span{display:inline-flex; align-items:center; gap:5px;}
+.legend i{display:inline-block; width:14px; height:14px; border-radius:50%;}
+/* 箱の凡例：横に場所があれば箱の右へ縦に並べ、箱を大きくする（2026-12-09） */
+.boxrow{flex:1; min-height:0; display:flex; flex-direction:column;}
+.boxrow.side{flex-direction:row; justify-content:center; align-items:flex-start; gap:14px;}
+.boxrow.side .fill{flex:none;}
+.boxrow.side .legend{flex-direction:column; flex-wrap:nowrap; justify-content:flex-end; gap:8px; margin:0; white-space:nowrap;}
+.lg-v{background:var(--vapor-l); box-shadow:inset 0 0 0 2px var(--vapor);}
+.lg-d{background:var(--drop);}
+.lg-r{background:#fff; box-shadow:inset 0 0 0 1.5px var(--room);}
+.lg-r.dash{box-shadow:none; border:1.5px dashed var(--room); box-sizing:border-box;}
+/* グラフの凡例は、柱の中の平たいマーカーと同じ形（2026-12-09） */
+.legend.flat i{width:20px; height:9px; border-radius:3px;}
+.legend.flat .lg-v{box-shadow:inset 0 0 0 1.2px var(--vapor);} .legend.flat .lg-r{box-shadow:inset 0 0 0 1.2px var(--room);}
+
+/* 今のようす（ひとこと） */
+.status{flex:none; border-radius:12px; padding:8px 12px; font-size:16px; min-height:2.4em; background:#f6f1e8;}
+.status.drip{background:#e2ecfa;}
+.status.just{background:#fde4e6;}
+.status b{font-weight:900}
+.w{white-space:nowrap;}   /* 文節：この中では折り返さない */
+
+/* 操作 */
+.ctrl{flex:none; display:grid; grid-template-columns:1.2fr 1fr 1.25fr; gap:14px; align-items:start;}   /* 上でそろえる（つまみの高さをそろえる） */
+.sl label{display:flex; justify-content:space-between; align-items:baseline; font-weight:700; font-size:15px;}
+.sl b{font-size:22px; font-weight:900;}
+.sl b{white-space:nowrap; margin-left:6px;} .sl label small{font-size:13px; font-weight:700; color:var(--ink-soft); white-space:nowrap;}
+.sl .btns{display:flex; gap:8px; margin-top:4px;}
+/* つまみ：押せる高さは32px（指で押しやすく）、見えるみぞは12px */
+input[type=range]{-webkit-appearance:none; appearance:none; width:100%; height:32px; background:transparent; outline:none; margin:2px 0 0; cursor:pointer;}
+input[type=range]::-webkit-slider-runnable-track{height:12px; border-radius:999px; background:#e6ddcf;}
+input[type=range]::-moz-range-track{height:12px; border-radius:999px; background:#e6ddcf;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:32px; height:32px; margin-top:-10px; border-radius:50%; background:var(--yama); box-shadow:0 3px 0 var(--yama-d); cursor:pointer;}
+input[type=range]::-moz-range-thumb{width:32px; height:32px; border:none; border-radius:50%; background:var(--yama); cursor:pointer;}
+.readout{display:grid; grid-template-columns:1fr 1fr; gap:5px;}
+.readout div{background:#f6f1e8; border-radius:10px; padding:3px 9px;}
+.readout .k{display:block; font-size:13.5px; color:var(--ink-soft); line-height:1.35;}
+.readout .v{font-size:19px; font-weight:900;}
+.readout .k,.readout .v{white-space:nowrap;}   /* 数字が変わっても行数が変わらない（枠が動かない） */
+.readout .v.vap{color:var(--vapor);} .readout .v.drp{color:var(--drop);}
+
+/* ことばカード（体験したあとに出る） */
+.words{position:absolute; left:50%; transform:translateX(-50%); top:8px; width:min(360px,94%); background:#fff; border-radius:14px; padding:12px 14px; box-shadow:0 0 0 3px var(--ink); display:none; z-index:5;}
+.words.show{display:block;}
+.words h3{margin:0 0 6px; font-size:17px; font-weight:900;}
+.words dl{margin:0;} .words dt{font-weight:900; font-family:'Zen Maru Gothic',sans-serif;} .words dd{margin:0 0 6px; font-size:14.5px;}
+
+/* クイズ */
+#s-quiz{overflow:auto;}
+.ask{border-left:8px solid var(--yama);}
+.ask .q{font-size:18px; font-weight:700; margin:4px 0 0;}
+.qhead{font-size:14px; color:var(--ink-soft); font-weight:700;}
+.choices{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;}
+.choices button{
+  text-align:left; padding:12px 14px; font-size:16px; font-weight:700; font-family:inherit; cursor:pointer; color:var(--ink);
+  border:3px solid transparent; border-radius:14px; background:#f3ecdf; box-shadow:0 4px 0 #d3c6b0; transition:transform .08s, box-shadow .08s;
+}
+.choices button:active{transform:translateY(4px); box-shadow:0 0 0 #d3c6b0;}
+.choices button:disabled{cursor:default; transform:none;}
+.choices button.chosen{border-color:var(--ink);}
+.choices button.correct{background:#dff3ea;}
+.choices button.correct::after{content:'　○'; color:#1f7a55; font-weight:900;}
+.fb{border-radius:14px; padding:12px 15px; margin-top:12px;}
+.fb.ok{background:#dff3ea;} .fb.ng{background:#fde4e6;}
+.row{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;}
+
+.modal{position:fixed; inset:0; background:rgba(36,41,63,.45); display:none; align-items:center; justify-content:center; padding:16px; z-index:50;}
+.modal.show{display:flex}
+.modal .box{background:#fff; border-radius:20px; max-width:540px; width:100%; padding:20px 22px; max-height:88vh; overflow:auto;}
+.modal h3{margin:0 0 8px; font-size:20px; font-weight:900;}
+.modal li{font-size:15px;}
+
+/* スマホ・縦長：縦に積んでスクロール */
+@media(max-width:760px){
+  html,body{height:auto;}
+  .wrap{height:auto;}
+  .stage{grid-template-columns:1fr;}
+  .fill{flex:none;}
+  .fill.boxfill{height:min(86vw,360px);} .fill.graphfill{height:min(80vw,340px);}
+  #s-sim .panel{flex:none; display:flex; flex-direction:column;}
+  .ctrl, body.lay-left .ctrl{grid-template-columns:1fr;} body.lay-left .readout{grid-template-columns:1fr 1fr;}
+  .choices{grid-template-columns:1fr;}
+  header h1{font-size:18px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>飽和水蒸気量と露点</h1>
+  <span class="sp"></span>
+  <button class="btn sub" id="wordsBtn" onclick="toggleWords()" hidden>ことば</button>
+  <button class="btn sub" id="quizBtn" onclick="startQuiz()">なぞときクイズ</button>
+  <button class="btn sub" onclick="openModal('helpModal')">つかいかた</button>
+  <button class="btn sub" id="soundBtn" onclick="toggleSound()">音：オン</button>
+</header>
+
+<!-- ══════ 実験画面（開いた瞬間ここ） ══════ -->
+<section class="screen on" id="s-sim">
+  <div class="panel">
+    <div class="stage">
+      <div class="col">
+        <p class="ttl">１ｍ³の空気（丸１こ＝１ｇ）</p>
+        <div class="boxrow" id="boxRow">
+        <div class="fill boxfill" id="boxFill"><canvas id="box"></canvas>
+            <div class="words" id="words">
+              <h3>名前をつけよう</h3>
+              <dl>
+                <dt>飽和水蒸気量</dt><dd>１ｍ³の空気がふくむことのできる水蒸気の、いちばん多い量。柱の高さ。気温が低いほど小さい。</dd>
+                <dt>露点</dt><dd>空気中の水蒸気が、水滴に変わりはじめる温度。</dd>
+                <dt>凝結</dt><dd>ふくみきれない水蒸気が、水滴に変わること。</dd>
+              </dl>
+              <button class="btn" onclick="toggleWords(false)">とじる</button>
+            </div>
+        </div>
+        <div class="legend"><span><i class="lg-v"></i>水蒸気（気体）</span><span><i class="lg-d"></i>水滴（液体）</span><span id="lgRoomBox" hidden><i class="lg-r"></i>まだふくめる空き</span></div>
+        </div>
+      </div>
+      <div class="col">
+        <p class="ttl">気温と、空気がふくめる水蒸気の量</p>
+        <div class="fill graphfill" id="graphFill">
+          <svg id="graph"></svg>
+        </div>
+        <div class="legend" id="lgGraph"><span><i class="lg-v"></i>水蒸気</span><span><i class="lg-d"></i>水滴</span><span><i class="lg-r"></i>まだふくめる空き</span></div>
+      </div>
+    </div>
+
+    <div class="status" id="status"></div>
+
+    <div class="ctrl">
+      <div class="sl">
+        <label>気温<b id="t-label"></b></label>
+        <input type="range" id="tSlider" min="0" max="35" step="1" value="25" aria-label="気温">
+        <div class="btns">
+          <button class="btn" id="coolBtn" onclick="autoRun(-1)">冷やす</button>
+          <button class="btn" id="warmBtn" onclick="autoRun(1)">あたためる</button>
+        </div>
+      </div>
+      <div class="sl">
+        <label>空気の中の水<b id="w-label"></b></label>
+        <input type="range" id="wSlider" min="0" max="35" step="1" value="15" aria-label="空気の中の水の量">
+        <div class="note"><span class="w">水蒸気と</span><span class="w">水滴を</span><span class="w">合わせた量。</span><span class="w">右へ</span><span class="w">動かすと</span><span class="w">ふえる。</span></div>
+      </div>
+      <div class="readout">
+        <div><span class="k">飽和水蒸気量</span><span class="v" id="r-sat"></span></div>
+        <div><span class="k">空気中の水蒸気</span><span class="v vap" id="r-vap"></span></div>
+        <div><span class="k">水滴</span><span class="v drp" id="r-drp"></span></div>
+        <div><span class="k">露点</span><span class="v" id="r-dew" style="color:var(--dew)"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ なぞときクイズ ══════ -->
+<section class="screen" id="s-quiz">
+  <div class="panel ask">
+    <div class="qhead" id="quizHead"></div>
+    <p class="q" id="quizQ"></p>
+    <div class="choices" id="quizChoices"></div>
+    <div id="quizFb"></div>
+    <div class="row">
+      <button class="btn" id="quizNext" onclick="nextQuiz()" hidden>つぎへ</button>
+      <button class="btn sub" onclick="backToSim()">実験にもどる</button>
+    </div>
+  </div>
+</section>
+
+<div class="modal" id="helpModal"><div class="box">
+  <h3>つかいかた</h3>
+  <ul>
+    <li>「冷やす」を押すか、気温のつまみを左へ動かしてみよう。</li>
+    <li>左の箱は１ｍ³の空気。水色の丸が水蒸気、青くぬった丸が水滴。丸１こが１ｇ。</li>
+    <li>右のグラフの柱の高さは、その気温で空気がふくめる水蒸気の、いちばん多い量。</li>
+    <li>「空気の中の水」のつまみで、水蒸気の量も変えられる。</li>
+  </ul>
+  <p class="note">５℃ごとの値は教科書の表１（ｐ.１９０）。そのあいだの気温の値は、表１の値をなめらかにつないで計算したもの。</p>
+  <button class="btn" onclick="closeModal('helpModal')">とじる</button>
+</div></div>
+</div>
+
+<script>
+const APP_KEY = 'houwa_suijouki_roten';
+
+/* ── 全角数字（画面に出す文字だけ） ── */
+function zen(s){ return String(s).replace(/[0-9]/g, c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0)).replace(/(?<=[０-９])\.(?=[０-９])/g,'．'); }
+const f1 = x => zen((Math.round(x*10)/10).toFixed(1));
+
+/* ── 共通 ── */
+function showScreen(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); }
+function openModal(id){ document.getElementById(id).classList.add('show'); }
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+document.addEventListener('click', e=>{ if(e.target.classList && e.target.classList.contains('modal')) e.target.classList.remove('show'); });
+let AC=null, soundOn=true;
+try{ soundOn = localStorage.getItem(APP_KEY+'_sound')!=='off'; }catch(e){}
+function ensureAudio(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC&&AC.state==='suspended') AC.resume(); if(AC) loadBuf('dew'); }
+function tone(f,d,type,vol,delay){ if(!AC||!soundOn) return; const t0=AC.currentTime+(delay||0); const o=AC.createOscillator(), g=AC.createGain(); o.type=type||'sine'; o.frequency.value=f; g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(vol||.12,t0+.012); g.gain.exponentialRampToValueAtTime(.0001,t0+d); o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0+d+.02); }
+/* 露点の音：あらかじめ作った「ピロリン」（案Ｅを短くした「短く２」約０．５秒。numpyで合成してmp3にした自作の音。2026-12-09 新井さんが選んだ） */
+const SND={dew:'data:audio/mpeg;base64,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qXqfKkuXqfCVAg7X66lfn27GOeuZ8z1ytnhvufcN91zPXdcz1zf6yxyoXoKgCQqp0wO/1EiEGw5W2trpf/v//niBGtv////X/+eNmYCtVgTUlBVBQCAJBYAhBoAsYBOAGGA1ADpgc4EAYOsFRmIkIz5liQHYYM6FVmGFHxxgi5uyYJ4IFGJhhDhgTgayYVcRDGbY6ZB/VKbsYb2KcmDFBERyt8m40aa0Ohp8lmtFOGBKHR4ANCXfC25xRqk26MNRJ3fgXKR0sYWGgelm+TWNLTds6sat0r7BQIqWvlPdpqtnu+a6pNFRSLbpIujdbKdFbK7spSzhZGcBvcDQdQPsXFYIIGAiDlV+/q//rbX/tmLf////2/+son6AAE55uM0j/S+KJKlQA4ZADL0GBeBSYTQERi8jPGCYS6ZdRMJisBVGZKuwb7sDBnwCKmLOKwYXYSZg5q2HbP2gem7vxh9jOmG2PQbLhYRrjLQEMPkU//uSxPaD2VmizA/tU8M0NBhB/lJozYMwKFgwPAwDhAJQ5FxSgBVHOGpRhBkET1Cj9QldHU1nS8T0Q5lo5VSplE2qGVQwFcrn5ovJ4T6V7iNd7RhmfRq1hPpX13un24Ncaxv6+//ml6MYD5CCwIDMvuPlFTQscsm2HuNsKAPABgWArmAICwYKYGICD9MIkFQwbghTATBsMHMA4xCghzGcFBMfEbAyKiOTIzLeMe44MxQz+DAOQrMNBDYwu0QzD4WVMEBVYxU0zzKkPKPi5HPtg+PO2QOXJNNgZKNb5UNQqTNM7sMoMNMbPcNWePN5soOKa5OEJcNXmSMnx5MWAkKBmMHALMAwOGQBTgT6TCL+hcRIUQAL5kwS6RaUCJFWCqwAASeNNBQgYERgEIhQ5CoRpAQB54Y0wgBhQYsVcQxAigdcbCawARN+TEFNRTMuMTAwqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqv/7ksTxAFd49L7PcfJLLBRHWe7iGKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqo='};
+const BUF={};
+function loadBuf(k){ if(!AC||BUF[k]!==undefined) return; BUF[k]=null; fetch(SND[k]).then(r=>r.arrayBuffer()).then(a=>AC.decodeAudioData(a)).then(d=>{BUF[k]=d;}).catch(()=>{ delete BUF[k]; }); }
+function playBuf(k,vol){ if(!AC||!soundOn) return; const d=BUF[k]; if(!d){ loadBuf(k); return; } const s=AC.createBufferSource(), g=AC.createGain(); g.gain.value=vol; s.buffer=d; s.connect(g); g.connect(AC.destination); s.start(); }
+function sfx(n){ ensureAudio(); if(n==='click') tone(660,.06,'triangle',.08); if(n==='ok'){ tone(784,.12); tone(1047,.18,'sine',.1,.1);} if(n==='ng') tone(196,.22,'sawtooth',.06); if(n==='drip') tone(1200,.08,'sine',.07); if(n==='dry') tone(520,.08,'sine',.05); if(n==='dew') playBuf('dew',.3); if(n==='clear') [523,659,784,1047].forEach((f,i)=>tone(f,.22,'sine',.12,i*.09)); }
+function toggleSound(){ soundOn=!soundOn; try{ localStorage.setItem(APP_KEY+'_sound', soundOn?'on':'off'); }catch(e){} document.getElementById('soundBtn').textContent = soundOn?'音：オン':'音：オフ'; if(soundOn) sfx('click'); }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* ══════════════════════════════════════════════
+   飽和水蒸気量（教科書 表１ p.190）
+   ５℃ごとの値は表１そのもの。あいだはTetensの式を表１に合うよう補正してつなぐ。
+   ══════════════════════════════════════════════ */
+const TABLE = {0:4.8, 5:6.8, 10:9.4, 15:12.8, 20:17.3, 25:23.1, 30:30.4, 35:39.6};
+const tetens = t => 217*6.1078*Math.pow(10, 7.5*t/(t+237.3))/(t+273.15);
+function satRaw(t){
+  t=Math.max(0,Math.min(35,t));
+  const lo=Math.min(30,Math.floor(t/5)*5), hi=lo+5, r=(t-lo)/5;
+  const k=(TABLE[lo]/tetens(lo))*(1-r)+(TABLE[hi]/tetens(hi))*r;
+  return tetens(t)*k;
+}
+const sat = t => (TABLE[t]!==undefined) ? TABLE[t] : Math.round(satRaw(t)*10)/10;
+function dewPoint(w){
+  if(w<=satRaw(0)) return 0; if(w>=satRaw(35)) return 35;
+  let a=0,b=35; for(let i=0;i<40;i++){ const m=(a+b)/2; if(satRaw(m)<w) a=m; else b=m; } return (a+b)/2;
+}
+
+/* ══════════════════════════════════════════════
+   状態
+   ══════════════════════════════════════════════ */
+let simT=25, simW=12.8;          /* 気温・空気の中の水（水蒸気＋水滴）〔ｇ〕。最初は教科書 図１と同じ 12.8ｇ */
+let visMin=25, visMax=25;        /* 曲線は、通った気温の範囲だけ描く */
+let metDew=false;                /* 一度でも水滴が出たか */
+let named=false;                 /* 名前カードを出したか（出したら用語の欄・グラフの名前・露点の点を見せる）。動きが止まってから出す */
+let lastDrops=0;
+let lastPhase=null;               /* room＝まだ空きがある／just＝ちょうど露点／drip＝水滴が出ている */
+/* 柱の見せ方（比較用）：dots＝粒を積む／bar＝棒／bardots＝棒の中に粒。?col=bar&t=5 */
+const QS=new URLSearchParams(location.search);
+const GS=+(QS.get('gs')||0.9);   /* グラフの大きさの倍率（2026-12-09 案２＝0.9 に決定） */
+const ST=QS.get('st')||'below';   /* 説明の欄：below＝箱の下（2026-12-09 案１に決定）／side＝横・auto＝箱が大きくなるときだけ横（比較用） */
+const COL=QS.get('col')||'dots';
+/* 箱の中の「まだふくめる空き」：dash＝空き丸（点線・採用）／solid＝空き丸（実線）／none＝出さない。比較用に ?room=solid などで切りかえ */
+const ROOM=QS.get('room')||'dash';
+/* 箱の中の粒：still＝止まる・ばらばら（採用）／on＝動きまわる／grid＝止まる・ならぶ。比較用に ?move=on などで切りかえ */
+const MOVE=QS.get('move')||'still';   /* 2026-12-09 案１（止まる・ばらばら）に決定 */
+/* グラフの横と縦の比（比較用）：wide＝枠いっぱい／数字＝横÷縦（1＝正方形）。?gr=1 */
+/* 並べ方：left＝左に箱と操作・右に正方形の大きいグラフ（2026-12-09 採用）／side＝右はしに操作／none＝もとの並び（グラフ横長）。?lay=none */
+const LAY0=QS.get('lay')||'left', LAY=LAY0==='none'?'':LAY0;
+const GR=QS.get('gr')||(LAY?'1':'wide');
+if(LAY) document.body.classList.add('lay-'+LAY);   /* 2026-12-09 案３（点線の空き丸）に決定 */
+
+/* ══════════════════════════════════════════════
+   グラフ（SVG）：大きさは画面の残りから決める
+   ══════════════════════════════════════════════ */
+const NS='http://www.w3.org/2000/svg';
+let G={};
+function el(tag, attrs, parent, text){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(text!==undefined) e.textContent=text; if(parent) parent.appendChild(e); return e; }
+function layoutGraph(){
+  const r=document.getElementById('graphFill').getBoundingClientRect();
+  let W=Math.max(260,r.width), H=Math.max(200,r.height);
+  if(GR!=='wide'){ const k=parseFloat(GR); if(W>H*k) W=Math.max(260,H*k); else H=Math.max(200,W/k); }   /* 横÷縦＝k にそろえる */
+  const svg=document.getElementById('graph'); svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.style.width=W+'px'; svg.style.height=H+'px'; svg.style.left=Math.max(0,(r.width-W)/2)+'px';
+  /* 左右に柱の半分ぶんのすきま（０℃・３５℃の柱が軸の目もりや右はしにかからないように） */
+  G={W,H, x0:50, x1:W-10, pad:20, y0:H-46, y1:40, tMax:35, gMax:40};
+}
+const gx = t => G.x0+G.pad + (G.x1-G.pad-G.x0-G.pad)*t/G.tMax;
+const gy = g => G.y0 - (G.y0-G.y1)*g/G.gMax;
+function curvePath(tA,tB){ let d=''; for(let t=tA;t<=tB+1e-9;t+=0.25){ d+=(d?'L':'M')+gx(t).toFixed(1)+','+gy(satRaw(t)).toFixed(1); } return d; }
+function drawGraph(){
+  const svg=document.getElementById('graph'); svg.innerHTML='';
+  for(let g=0; g<=40; g+=10){
+    el('line',{x1:G.x0,x2:G.x1,y1:gy(g),y2:gy(g),stroke:'#eee6d8','stroke-width':1.5},svg);
+    el('text',{x:G.x0-8,y:gy(g)+5,'text-anchor':'end','font-size':14,fill:'#5f5a52'},svg,zen(g));
+  }
+  for(let t=0; t<=35; t+=5) el('text',{x:gx(t),y:G.y0+19,'text-anchor':'middle','font-size':14,fill:'#5f5a52'},svg,zen(t));
+  el('line',{x1:G.x0,x2:G.x1,y1:G.y0,y2:G.y0,stroke:'#24293f','stroke-width':2},svg);
+  el('line',{x1:G.x0,x2:G.x0,y1:G.y0,y2:G.y1,stroke:'#24293f','stroke-width':2},svg);
+  /* 軸の名前は目もりの下（柱と重ならない場所） */
+  el('text',{x:(G.x0+G.x1)/2,y:G.y0+38,'text-anchor':'middle','font-size':14,fill:'#24293f','font-weight':700},svg,'気温〔℃〕');
+  el('text',{x:G.x0+6,y:G.y1-16,'font-size':14,fill:'#24293f','font-weight':700},svg,'水蒸気の質量〔ｇ/ｍ³〕');
+
+  /* 曲線：柱のてっぺんが通ったところだけ残る */
+  if(visMax>visMin){
+    el('path',{d:curvePath(visMin,visMax),fill:'none',stroke:'#24293f','stroke-width':3.5,'stroke-linecap':'round'},svg);
+  }
+  /* 空気の中の水の量：横の点線 */
+  el('line',{x1:G.x0,x2:gx(simT),y1:gy(simW),y2:gy(simW),stroke:'#24293f','stroke-width':1.5,'stroke-dasharray':'5 5'},svg);
+
+  /* 柱：１段＝１ｇ。下から 水蒸気 → 飽和をこえた分は水滴 → 上の空き。
+     １ｇの高さが小さい画面では丸がつぶれて見分けられないので、横長の角丸にする（識別性 2026-12-07） */
+  const s=sat(simT), vap=Math.min(simW,s), cx=gx(simT);
+  const pp=gy(0)-gy(1);                         /* １ｇぶんの高さ〔px〕 */
+  const round = pp>=11;                         /* 大きい画面は教科書どおり丸 */
+  document.getElementById('lgGraph').classList.toggle('flat', !(round && COL==='dots'));   /* 凡例も柱と同じ形に */
+  const CW = round ? pp-1 : Math.min(22, Math.max(14, pp*3));
+  const gap = Math.max(0.8, Math.min(1.6, pp*0.18));
+  /* 飽和水蒸気量の柱の枠：柱の高さ＝ふくめる量がはっきり見えるように */
+  const FW = COL==='dots' ? CW : 24;
+  el('rect',{x:cx-FW/2-3,y:gy(s)-1.5,width:FW+6,height:gy(0)-gy(s)+1.5,rx:4,fill:'none',stroke:'#7a6d58','stroke-width':1.6},svg);
+  if(COL==='bar' || COL==='bardots'){
+    /* 棒：水蒸気・水滴・空きを、１本の棒の中で塗り分ける */
+    const BW=24, x=cx-BW/2, drp=Math.max(0,simW-s);
+    if(simW<s) el('rect',{x,y:gy(s),width:BW,height:gy(simW)-gy(s),fill:'#fff',stroke:'var(--room)','stroke-width':1.2},svg);
+    el('rect',{x,y:gy(vap),width:BW,height:gy(0)-gy(vap),fill:'var(--vapor-l)',stroke:'var(--vapor)','stroke-width':1.5},svg);
+    if(drp>0) el('rect',{x,y:gy(simW),width:BW,height:gy(s)-gy(simW),fill:'var(--drop)'},svg);
+    if(COL==='bardots'){
+      /* 棒の中に丸（１こ＝１ｇ）。教科書 図１の形 */
+      const r=Math.max(1.2,pp/2-0.8);
+      for(let i=0;i<Math.floor(simW+1e-9);i++){
+        const isDrop=i+0.5>vap;
+        el('circle',{cx,cy:gy(i+0.5),r,fill:isDrop?'#fff':'var(--vapor)',opacity:isDrop?0.9:1},svg);
+      }
+    }
+  }else{
+    const n=Math.ceil(Math.max(s,simW)-1e-9);
+    for(let i=0;i<n;i++){
+      const fV=Math.max(0,Math.min(1,vap-i)), fW=Math.max(0,Math.min(1,simW-i)), fD=fW-fV;
+      let kind=null;
+      if(fD>0.001 && fD>=fV) kind='drop'; else if(fV>0.001) kind='vap'; else if(i<s) kind='room';
+      if(!kind) continue;
+      const st = kind==='drop' ? {fill:'var(--drop)'} : kind==='vap' ? {fill:'var(--vapor-l)',stroke:'var(--vapor)','stroke-width':1.2} : {fill:'#fff',stroke:'var(--room)','stroke-width':1.2};
+      if(round) el('circle',Object.assign({cx,cy:gy(i+0.5),r:pp/2-gap/2-0.6},st),svg);
+      else el('rect',Object.assign({x:cx-CW/2,y:gy(i+1)+gap/2,width:CW,height:Math.max(1.2,pp-gap),rx:Math.min(3,(pp-gap)/2)},st),svg);
+    }
+  }
+  /* 露点の赤い点：一度、水滴に出会って、名前カードを出してから */
+  if(named){
+    const td=dewPoint(simW);
+    el('line',{x1:gx(td),x2:gx(td),y1:gy(simW),y2:G.y0,stroke:'var(--dew)','stroke-width':1.5,'stroke-dasharray':'4 4'},svg);
+    el('circle',{cx:gx(td),cy:gy(simW),r:7,fill:'var(--dew)'},svg);
+    /* 「露点」の字：点のまわりで、何にも重ならない場所に置く */
+    const x=gx(td), y=gy(simW);
+    placeLabel(svg,'露点',{'font-weight':900,fill:'var(--dew)'},[
+      [x-11,y-11,'end'],[x+11,y-11,'start'],[x-13,y+5,'end'],[x+13,y+5,'start'],
+      [x,y-15,'middle'],[x+11,y+20,'start'],[x-11,y+20,'end'],[x+14,y-26,'start'],[x+30,y+5,'start'],[x,y+26,'middle']]);
+  }
+  /* 「飽和水蒸気量」の字：曲線のそば。露点の字・柱・点線と重ならない場所をさがす */
+  if(named && visMax>visMin){
+    const cands=[];
+    for(const t of [visMax-3,30,27,24,21,18,14,10,6]){
+      if(t<visMin||t>visMax) continue;
+      const x=gx(t), y=gy(satRaw(t));
+      cands.push([x-8,y-12,'end'],[x+10,y+22,'start']);
+    }
+    placeLabel(svg,'飽和水蒸気量',{'font-weight':900,fill:'#24293f'},cands);
+  }
+}
+
+/* 字を、候補の場所のうち「svgの内側・図形と字に重ならない」最初の場所に置く */
+function placeLabel(svg,text,attrs,cands){
+  const others=[...svg.querySelectorAll('circle,rect,line,text')].filter(e=>e.getAttribute('stroke')!=='#eee6d8').map(e=>e.getBBox());
+  const curve=[]; if(visMax>visMin) for(let t=visMin;t<=visMax;t+=0.5) curve.push([gx(t),gy(satRaw(t))]);
+  const hit=(a,b)=>a.x<b.x+b.width && b.x<a.x+a.width && a.y<b.y+b.height && b.y<a.y+a.height;
+  let best=null;
+  for(const [x,y,anchor] of cands){
+    const e=el('text',Object.assign({x,y,'text-anchor':anchor,'font-size':14},attrs),svg,text);
+    const b=e.getBBox(), m={x:b.x-2,y:b.y-2,width:b.width+4,height:b.height+4};
+    const inside = b.x>=0 && b.y>=0 && b.x+b.width<=G.W && b.y+b.height<=G.H;
+    const clear = inside && !others.some(o=>hit(m,o)) && !curve.some(([cx,cy])=>cx>m.x-2&&cx<m.x+m.width+2&&cy>m.y-2&&cy<m.y+m.height+2);
+    if(clear){ if(best) best.remove(); return e; }
+    if(!best && inside) best=e; else e.remove();
+  }
+  return best;   /* どこも重なるときは、内側に入る最初の場所 */
+}
+
+/* ══════════════════════════════════════════════
+   箱（canvas）：丸の合計＝空気の中の水の量。冷やしても温めても数は変わらない
+   ══════════════════════════════════════════════ */
+const box=document.getElementById('box'), bctx=box.getContext('2d');
+let parts=[], ghosts=[], boxW=300;
+function layoutBox(){
+  const row=document.getElementById('boxRow'), fill=document.getElementById('boxFill'), lg=row.querySelector('.legend');
+  row.classList.remove('side'); fill.style.width=''; fill.style.height=''; fill.style.flex=''; lg.style.height='';
+  if(innerWidth>760){
+    const R=row.getBoundingClientRect(), lh=lg.getBoundingClientRect().height+4;
+    row.classList.add('side'); const lw=lg.getBoundingClientRect().width+14;
+    const sSide=Math.floor(Math.min(R.height, R.width-lw)), sBelow=Math.min(R.height-lh, R.width);
+    if(sSide>sBelow+4){ fill.style.width=fill.style.height=lg.style.height=sSide+'px'; }
+    else row.classList.remove('side');
+  }
+  const f=fill.getBoundingClientRect();
+  const s=Math.max(160, Math.min(f.width, f.height));
+  const dpr=window.devicePixelRatio||1;
+  box.style.width=s+'px'; box.style.height=s+'px';
+  box.style.left=((f.width-s)/2)+'px'; box.style.top='0px';
+  boxW=s; box.width=s*dpr; box.height=s*dpr; bctx.setTransform(dpr,0,0,dpr,0,0);
+}
+/* 止まる（ばらばら）のとき：ほかの粒と重ならない場所をさがす */
+function freeSpot(){
+  const all=parts.concat(ghosts).filter(o=>!o.drop && o.hx!==undefined);
+  /* 水滴は下に３段まで積もるので、上の７割ほどに置く。こみあってきたら間かくを少しずつつめる */
+  for(let d=0.09; d>0.04; d-=0.008){
+    for(let k=0;k<400;k++){ const x=0.06+Math.random()*0.88, y=0.06+Math.random()*0.7; if(all.every(o=>Math.hypot(o.hx-x,o.hy-y)>d)) return [x,y]; }
+  }
+  return [0.06+Math.random()*0.88, 0.06+Math.random()*0.7];
+}
+function newPart(){ const a=Math.random()*Math.PI*2; const p={x:0.1+Math.random()*0.8, y:0.08+Math.random()*0.6, vx:Math.cos(a), vy:Math.sin(a), drop:false};
+  if(MOVE==='still'){ [p.hx,p.hy]=freeSpot(); p.x=p.hx; p.y=p.hy; } return p; }
+function syncParts(total, drops){
+  while(parts.length<total) parts.push(newPart());
+  while(parts.length>total){ const i=parts.findIndex(p=>!p.drop); parts.splice(i>=0?i:parts.length-1,1); }
+  let d=parts.filter(p=>p.drop).length;
+  for(let i=parts.length-1; i>=0 && d<drops; i--){ if(!parts[i].drop){ parts[i].drop=true; d++; } }
+  for(let i=parts.length-1; i>=0 && d>drops; i--){ if(parts[i].drop){ parts[i].drop=false; parts[i].vy=-1; if(MOVE==='still'){ parts[i].hx=undefined; [parts[i].hx,parts[i].hy]=freeSpot(); } d--; } }
+}
+function syncGhosts(n){ while(ghosts.length<n) ghosts.push(newPart()); ghosts.length=n; }
+function stepBox(){
+  const W=boxW, R=Math.max(6, W/32);
+  bctx.clearRect(0,0,W,W);
+  bctx.fillStyle='#eef4fa'; bctx.fillRect(0,0,W,W);
+  const drops=parts.filter(p=>p.drop), gap=2.15*R, perRow=Math.max(1,Math.floor((W-R)/gap));
+  drops.forEach((p,i)=>{ p.tx=(R*1.3+(i%perRow)*gap)/W; p.ty=(W-R*1.3-Math.floor(i/perRow)*2.05*R)/W; });
+  const speed=(0.25+0.035*simT)*0.004, m=R/W, floor=1-m-(Math.ceil(drops.length/perRow)*2.05*R+R*0.6)/W;
+  if(MOVE==='grid'){   /* 止まる（ならぶ）：水蒸気→空きの順に、上から席に並べる */
+    const g=2.6*R, cols=Math.max(1,Math.floor((W-R*0.8)/g));
+    const x0=(W-(cols-1)*g)/2;
+    parts.filter(p=>!p.drop).concat(ghosts).forEach((p,i)=>{ p.gx=(x0+(i%cols)*g)/W; p.gy=(R*1.6+Math.floor(i/cols)*g)/W; });
+  }
+  parts.concat(ghosts).forEach(p=>{
+    if(p.drop){ p.x+=(p.tx-p.x)*0.12; p.y+=(p.ty-p.y)*0.12; return; }
+    if(MOVE==='still'){ p.x+=(p.hx-p.x)*0.12; p.y+=(p.hy-p.y)*0.12; return; }
+    if(MOVE==='grid'){ p.x+=(p.gx-p.x)*0.12; p.y+=(p.gy-p.y)*0.12; return; }
+    p.x+=p.vx*speed; p.y+=p.vy*speed;
+    if(p.x<m){p.x=m; p.vx=Math.abs(p.vx);} if(p.x>1-m){p.x=1-m; p.vx=-Math.abs(p.vx);}
+    if(p.y<m){p.y=m; p.vy=Math.abs(p.vy);} if(p.y>floor){p.y=floor; p.vy=-Math.abs(p.vy);}
+    if(Math.random()<0.01){ const a=Math.random()*Math.PI*2; p.vx=Math.cos(a); p.vy=Math.sin(a); }
+  });
+  /* まだふくめる空き：グラフの「空き」と同じ白い丸（比較用 ?room=solid|dash） */
+  ghosts.forEach(p=>{
+    bctx.beginPath(); bctx.arc(p.x*W, p.y*W, R-1.5, 0, Math.PI*2);
+    bctx.fillStyle='#fff'; bctx.fill(); bctx.lineWidth=2; bctx.strokeStyle='#a89a83';
+    bctx.setLineDash(ROOM==='dash'?[4,3]:[]); bctx.stroke(); bctx.setLineDash([]);
+  });
+  parts.forEach(p=>{
+    bctx.beginPath(); bctx.arc(p.x*W, p.y*W, p.drop?R:R-1.5, 0, Math.PI*2);
+    if(p.drop){ bctx.fillStyle='#1f63c4'; bctx.fill(); }
+    else{ bctx.fillStyle='#a6d2f5'; bctx.fill(); bctx.lineWidth=2.5; bctx.strokeStyle='#2f86d6'; bctx.stroke(); }
+  });
+  requestAnimationFrame(stepBox);
+}
+
+/* ══════════════════════════════════════════════
+   更新
+   ══════════════════════════════════════════════ */
+const tSlider=document.getElementById('tSlider'), wSlider=document.getElementById('wSlider');
+function update(){
+  const s=sat(simT), vap=Math.min(simW,s), drp=Math.round(Math.max(0,simW-s)*10)/10;
+  if(drp>0 && !metDew) metDew=true;
+  document.getElementById('r-sat').parentNode.style.visibility = named?'':'hidden';
+  document.getElementById('r-dew').parentNode.style.visibility = named?'':'hidden';
+  document.getElementById('t-label').textContent = zen(simT)+'℃';
+  document.getElementById('w-label').textContent = f1(simW)+'ｇ';
+  document.getElementById('r-sat').textContent = f1(s)+'ｇ';
+  document.getElementById('r-vap').textContent = f1(vap)+'ｇ';
+  document.getElementById('r-drp').textContent = f1(drp)+'ｇ';
+  const td=dewPoint(simW);
+  document.getElementById('r-dew').textContent = named ? (Math.abs(td-Math.round(td))<0.05 ? '' : '約')+zen(Math.round(td))+'℃' : '？';
+  /* 箱 */
+  const total=Math.round(simW), drops=Math.min(total, Math.round(drp));
+  if(drops>lastDrops) sfx('drip'); else if(drops<lastDrops) sfx('dry');
+  lastDrops=drops;
+  syncParts(total, drops);
+  syncGhosts(ROOM==='none' ? 0 : Math.max(0, Math.floor(s-simW+1e-6)));
+  /* 露点の音：ちょうど露点に着いたとき（冷やしても、あたためて水滴が消えきっても）。
+     つまみを速く動かして露点を飛びこえたときも鳴らす */
+  const phase = drp>0 ? 'drip' : (Math.abs(simW-s)<0.05 ? 'just' : 'room');
+  if(lastPhase!==null && phase!==lastPhase){
+    if(phase==='just' || (lastPhase==='room' && phase==='drip') || (lastPhase==='drip' && phase==='room')) sfx('dew');
+  }
+  lastPhase=phase;
+  /* ひとこと（文の組み立ては statusHTML。欄の高さの固定にも同じ文を使う） */
+  const st=document.getElementById('status');
+  const kind = drp>0 ? (drops>0?'drip':'drip0') : (Math.abs(simW-s)<0.05 ? 'just' : (simT===25 && simW===12.8 && visMin===25 ? 'start' : 'room'));
+  st.className = 'status' + (drp>0?' drip':kind==='just'?' just':'');
+  st.innerHTML = statusHTML(kind, {drp, room:s-simW, named, metDew});
+  drawGraph();
+}
+
+tSlider.addEventListener('input', ()=>{ ensureAudio(); stopAuto(); setT(+tSlider.value); });
+/* 水の量のつまみは、表の気温ごとの飽和水蒸気量に止まる（露点がきりのよい温度になる） */
+wSlider.addEventListener('input', ()=>{ ensureAudio(); simW=sat(+wSlider.value); update(); });
+function maybeName(){ if(metDew && !named && !autoT){ named=true; toggleWords(true); document.getElementById('wordsBtn').hidden=false; update(); } }
+tSlider.addEventListener('change', maybeName); wSlider.addEventListener('change', maybeName);
+function setT(t){ simT=t; tSlider.value=t; visMin=Math.min(visMin,t); visMax=Math.max(visMax,t); update(); }
+
+/* 冷やす／あたためる：１℃ずつ動く。もう一度押すと止まる */
+let autoT=null, autoDir=0;
+function autoRun(dir){
+  ensureAudio();
+  if(autoT && autoDir===dir){ stopAuto(); return; }
+  stopAuto(); autoDir=dir;
+  const b=document.getElementById(dir<0?'coolBtn':'warmBtn'); b.textContent='とめる'; b.classList.add('on');
+  autoT=setInterval(()=>{
+    const nt=simT+dir;
+    if(nt<0||nt>35){ stopAuto(); return; }
+    const before=lastPhase; setT(nt);
+    if(dir<0 && before==='room' && lastPhase!=='room') stopAuto();   /* 露点で止まる。もう一度押すと続き */
+  }, 380);
+}
+function stopAuto(){
+  const was=!!autoT;
+  if(autoT) clearInterval(autoT); autoT=null; autoDir=0;
+  const c=document.getElementById('coolBtn'), w=document.getElementById('warmBtn');
+  c.textContent='冷やす'; w.textContent='あたためる'; c.classList.remove('on'); w.classList.remove('on');
+  if(was) maybeName();
+}
+function toggleWords(force){
+  const w=document.getElementById('words');
+  const show = force===undefined ? !w.classList.contains('show') : force;
+  w.classList.toggle('show', show);
+}
+
+/* ══════════════════════════════════════════════
+   なぞときクイズ（計算なし）
+   ══════════════════════════════════════════════ */
+const QUIZ = [
+  {q:'気温が高くなると、飽和水蒸気量はどうなる？', a:['大きくなる','小さくなる'], c:0,
+   why:'飽和水蒸気量は、気温が高くなると大きくなり、気温が低くなると小さくなる。柱の高さを思い出そう。'},
+  {q:'氷水を入れたコップの表面に、水滴がつくのはなぜ？', a:['まわりの空気が冷やされて露点より低くなり、空気中の水蒸気が水滴になったから','コップの中の水が、すきまからしみ出てきたから'], c:0,
+   why:'空気中の水蒸気が、コップの表面で冷やされて小さな水滴になった。室温と同じ温度の水を入れたコップには、水滴はつかない。'},
+  {q:'冬の朝、はく息が白く見えるのはなぜ？', a:['水蒸気を多くふくむあたたかい息が、外の冷たい空気で冷やされて露点より低くなり、小さな水滴になったから','息にふくまれる二酸化炭素が、寒さで白く見えるから'], c:0,
+   why:'白く見えるのは小さな水滴。冷やされて飽和水蒸気量が小さくなり、ふくみきれない水蒸気が凝結した。'},
+  {q:'空気の中の水蒸気の量はそのままで、気温だけを上げ下げした。露点はどうなる？', a:['変わらない','気温が高いほど、露点も高くなる'], c:0,
+   why:'露点は、空気にふくまれる水蒸気の量で決まる。気温のつまみだけを動かしても、グラフの赤い点は動かなかったね。'},
+  {q:'空気にふくまれる水蒸気の量が多いほど、露点はどうなる？', a:['高くなる','低くなる'], c:0,
+   why:'水蒸気が多いと、少し冷やしただけで柱がいっぱいになる。だから高い温度で水滴が出はじめる＝露点が高い。'},
+  {q:'地上付近の空気が冷やされてできた水滴が、空気中にただよっているもの。これを何という？', a:['霧','雲'], c:0,
+   why:'地上付近で冷やされてできたものが霧、空気が上空で冷やされてできたものが雲。どちらも水滴はきわめて小さい。どちらも、空気が露点より低い温度まで冷やされて、水蒸気が水滴に変わったもの。この実験で冷やしたときと同じことが起きている。'},
+];
+let qOrder=[], qI=0, qScore=0;
+function startQuiz(){ sfx('click'); stopAuto(); qOrder=shuffle(QUIZ.map((_,i)=>i)); qI=0; qScore=0; document.body.style.overflow='auto'; showScreen('s-quiz'); renderQuiz(); }
+function backToSim(){ sfx('click'); showScreen('s-sim'); relayout(); }
+function renderQuiz(){
+  const q=QUIZ[qOrder[qI]];
+  document.getElementById('quizHead').textContent = `もんだい　${zen(qI+1)}／${zen(qOrder.length)}`;
+  document.getElementById('quizQ').textContent = q.q;
+  document.getElementById('quizFb').innerHTML=''; document.getElementById('quizNext').hidden=true;
+  document.getElementById('quizNext').textContent = qI===qOrder.length-1 ? 'けっかを見る' : 'つぎへ';
+  const box=document.getElementById('quizChoices'); box.innerHTML='';
+  shuffle(q.a.map((_,i)=>i)).forEach(i=>{ const b=document.createElement('button'); b.textContent=q.a[i]; b.dataset.i=i; b.onclick=()=>answerQuiz(i); box.appendChild(b); });
+}
+function answerQuiz(i){
+  const q=QUIZ[qOrder[qI]], ok=i===q.c; if(ok) qScore++; sfx(ok?'ok':'ng');
+  document.querySelectorAll('#quizChoices button').forEach(b=>{ const j=+b.dataset.i; b.disabled=true; if(j===i) b.classList.add('chosen'); if(j===q.c) b.classList.add('correct'); });
+  document.getElementById('quizFb').innerHTML = `<div class="fb ${ok?'ok':'ng'}"><b>${ok?'そのとおり。':'おしい。'}</b>${q.why}</div>`;
+  document.getElementById('quizNext').hidden=false;
+}
+function nextQuiz(){
+  qI++;
+  if(qI<qOrder.length){ sfx('click'); renderQuiz(); return; }
+  sfx('clear');
+  document.getElementById('quizHead').textContent = 'けっか';
+  document.getElementById('quizQ').textContent = `${zen(qScore)}／${zen(qOrder.length)}　${qScore===qOrder.length?'ぜんぶ正解。':'まちがえたところは、実験の画面でもう一度たしかめてみよう。'}`;
+  document.getElementById('quizChoices').innerHTML=''; document.getElementById('quizFb').innerHTML='';
+  const n=document.getElementById('quizNext'); n.textContent='もういちど'; n.onclick=()=>{ n.onclick=nextQuiz; startQuiz(); };
+}
+
+/* ── 起動 ── */
+if(ROOM!=='none'){ const l=document.getElementById('lgRoomBox'); l.hidden=false; if(ROOM==='dash') l.querySelector('i').classList.add('dash'); }
+/* 折り返しは文節の境目だけ（| で区切る。チェック基準 §9） */
+function jp(t){ return t.split('|').map(x=>x?`<span class="w">${x}</span>`:'').join(''); }
+function statusHTML(kind, v){
+  if(kind==='drip')  return jp(`空気が|ふくみきれなく|なった|水蒸気が、|<b>水滴</b>に|なって|出てきた。|柱から|はみ出した|<b>${f1(v.drp)}ｇ</b>ぶんが、|青い丸。`);
+  if(kind==='drip0') return jp(`空気が|ふくみきれなく|なった|水蒸気が、|<b>水滴</b>に|なりはじめた|（まだ|<b>${f1(v.drp)}ｇ</b>。|丸１こぶんに|ならない）。`);
+  if(kind==='just')  return jp(`柱が、|水蒸気で|ちょうど|いっぱい。|${v.named?'いまの|気温が|<b>露点</b>。|':''}これより|冷やすと、|どうなる？${v.metDew?'':'|「冷やす」で|たしかめよう。'}`);
+  if(kind==='start') return jp('「冷やす」を|押すか、|気温の|つまみを|動かして|みよう。|箱の中の丸と、|グラフの柱を|見てね。');
+  return jp(`柱には、|まだ|<b>${f1(v.room)}ｇ</b>ぶんの|空きがある。|水滴は|出ていない。`);
+}
+/* ひとことの欄：出しうる文のうちいちばん行が多いものに高さを合わせておく（文が変わっても枠と箱が動かない） */
+function fitStatus(){
+  const st=document.getElementById('status'), keep=st.innerHTML; let mx=0;
+  st.style.minHeight='0px';
+  const S=[statusHTML('drip',{drp:28.8}), statusHTML('drip0',{drp:0.4}), statusHTML('just',{named:true,metDew:true}),
+           statusHTML('just',{named:false,metDew:false}), statusHTML('room',{room:39.6}), statusHTML('start',{})];
+  for(const h of S){ st.innerHTML=h; mx=Math.max(mx, st.getBoundingClientRect().height); }
+  st.innerHTML=keep; st.style.minHeight=Math.ceil(mx)+'px';
+}
+function relayout(){
+  document.body.classList.remove('st-side'); fitStatus();
+  if(LAY && innerWidth>760){   /* グラフの列の幅＝グラフの高さ（正方形にする） */
+    const pn=document.querySelector('#s-sim .panel'), cs=getComputedStyle(pn);
+    const ih=pn.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom), iw=pn.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    const gw=Math.round(Math.max(260, GS*Math.min(ih-56, iw*(LAY==='left'?0.6:0.5), iw-(LAY==='left'?480:560))));   /* 左の列（数字の欄が１行に入る幅）に４８０px は残す */
+    if(pn.style.getPropertyValue('--gw')!==gw+'px') pn.style.setProperty('--gw', gw+'px');
+  }
+  layoutBox();
+  if(LAY==='left' && innerWidth>760) placeStatus();
+  layoutGraph(); update();
+}
+/* 説明の欄を、箱の横に置くか下に置くか。箱が大きくなる方をえらぶ（2026-12-09 本人の発案） */
+function placeStatus(){
+  const B=document.body, pn=document.querySelector('#s-sim .panel'), row=document.getElementById('boxRow'),
+        lg=row.querySelector('.legend'), st=document.getElementById('status');
+  const sBelow=boxW, R=row.getBoundingClientRect(), stH=st.getBoundingClientRect().height;
+  row.classList.remove('side'); const lh=lg.getBoundingClientRect().height+4;
+  const MINW=150, GAP=14;
+  const sSide=Math.floor(Math.min(R.height+stH+8-lh, R.width-MINW-GAP));
+  if(ST!=='below' && (ST==='side' || sSide>sBelow+4)){
+    pn.style.setProperty('--bw', sSide+'px'); B.classList.add('st-side'); fitStatus();
+    if(st.getBoundingClientRect().height<=row.getBoundingClientRect().height){ layoutBox();
+      const fill=document.getElementById('boxFill'); fill.style.flex='none'; fill.style.height=boxW+'px'; return; }   /* 凡例を箱のすぐ下に */
+    B.classList.remove('st-side'); fitStatus();
+  }
+  layoutBox();
+}
+document.getElementById('soundBtn').textContent = soundOn?'音：オン':'音：オフ';
+/* 枠の大きさが変わったら（画面サイズ・文字の読み込み・クイズから戻る）測り直す */
+let roT=null;
+const ro=new ResizeObserver(()=>{ cancelAnimationFrame(roT); roT=requestAnimationFrame(()=>{ if(document.getElementById('s-sim').classList.contains('on')) relayout(); }); });
+ro.observe(document.getElementById('boxFill')); ro.observe(document.getElementById('graphFill'));
+if(document.fonts) document.fonts.ready.then(relayout);
+relayout();
+if(QS.get('t')){ for(let t=24;t>=+QS.get('t');t--) setT(t); maybeName(); toggleWords(false); }
+requestAnimationFrame(stepBox);
+</script>
+</body>
+</html>

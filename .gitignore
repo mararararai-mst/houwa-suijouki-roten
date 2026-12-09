@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+_history/
+.claude/
+# 比較・聴き比べ・検査用（公開しない）
+_*
